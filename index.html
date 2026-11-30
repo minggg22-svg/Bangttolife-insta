@@ -135,7 +135,6 @@
   }
   .sec-head span{font-size:11.5px; font-weight:600; color:var(--ink-3); letter-spacing:-.01em;}
   .sec-head .hint{pointer-events:none; cursor:default; user-select:none; font-weight:500; opacity:.9;}
-
   .rail{
     display:flex; gap:10px; margin:10px -16px 0; padding:2px 16px 12px;
     overflow-x:auto; scroll-snap-type:x proximity; scrollbar-width:none;
@@ -258,21 +257,51 @@
   .countbar .hint{font-size:11px; font-weight:600; color:#C3B7A7;}
   .countbar .hint.off{display:none;}
 
-  .rbar{
-    display:none; align-items:center; gap:11px;
-    margin-bottom:10px; padding:11px 12px; border-radius:18px;
-    background:linear-gradient(140deg,#FFFDF8 0%, var(--tint,#F3EAD8) 140%);
-    border:1px solid #EFE3CD; box-shadow:var(--shadow);
+  /* ───────── 릴스 재료 시트: 모바일 바텀시트 · PC 중앙 모달 ───────── */
+  .sheet-wrap{position:fixed; inset:0; z-index:70; display:flex; align-items:flex-end; justify-content:center;}
+  .sheet-wrap[hidden]{display:none;}
+  .sheet-dim{position:absolute; inset:0; background:rgba(59,50,40,.44); opacity:0; transition:opacity .26s ease;}
+  .sheet-wrap.on .sheet-dim{opacity:1;}
+  .sheet{
+    position:relative; width:100%; max-width:640px; max-height:85dvh;
+    display:flex; flex-direction:column;
+    background:var(--card); border-radius:24px 24px 0 0;
+    box-shadow:0 -12px 42px rgba(90,70,35,.22);
+    transform:translateY(102%); transition:transform .3s cubic-bezier(.22,.9,.28,1);
+    padding-bottom:env(safe-area-inset-bottom, 0px);
+    outline:none;
   }
-  .rbar.on{display:flex; animation:rise .28s ease both;}
-  .rbar .rthumb{width:46px; height:46px; flex:0 0 46px; margin:0; border-radius:13px; aspect-ratio:auto; max-height:none;}
-  .rbar .txt{flex:1 1 auto; min-width:0;}
-  .rbar b{display:block; font-size:13.5px; font-weight:800; letter-spacing:-.03em;}
-  .rbar span{display:block; margin-top:2px; font-size:11.5px; font-weight:600; color:var(--ink-2); letter-spacing:-.01em;}
-  .rx{
-    flex:0 0 auto; width:28px; height:28px; border-radius:50%; cursor:pointer;
-    border:1px solid #E9DCC6; background:#FFFFFF; color:var(--ink-3);
-    font-size:13px; line-height:1; display:grid; place-items:center; padding:0;
+  .sheet-wrap.on .sheet{transform:translateY(0);}
+  .sheet-grip{padding:9px 0 2px; display:grid; place-items:center; cursor:grab; touch-action:none;}
+  .sheet-grip i{display:block; width:44px; height:5px; border-radius:99px; background:#E6DAC6;}
+  .sheet-head{display:flex; gap:12px; align-items:flex-start; padding:6px 16px 12px; border-bottom:1px solid var(--line);}
+  .sheet-rthumb{width:54px; height:54px; flex:0 0 54px; border-radius:15px; overflow:hidden; background:linear-gradient(140deg,#FFFDF8 0%, var(--tint,#F3EAD8) 140%);}
+  .sheet-rthumb img{width:100%; height:100%; object-fit:cover; display:block;}
+  .sheet-txt{flex:1 1 auto; min-width:0;}
+  .sheet-txt b{display:block; font-size:16px; font-weight:800; letter-spacing:-.035em; color:var(--ink);}
+  .sheet-txt span{display:block; margin-top:2px; font-size:12.5px; font-weight:600; color:var(--ink-2); letter-spacing:-.01em;}
+  .sheet-txt em{display:inline-block; margin-top:7px; padding:2px 9px; border-radius:99px; font-style:normal;
+    font-size:11.5px; font-weight:800; color:#8A6A33; background:#FBF0DA;}
+  .sheet-txt em b{display:inline; font-size:11.5px; font-weight:800;}
+  .sheet-x{
+    flex:0 0 auto; width:32px; height:32px; border-radius:50%; cursor:pointer;
+    border:1px solid #EADFCB; background:#FFFFFF; color:var(--ink-3);
+    font-size:14px; line-height:1; display:grid; place-items:center; padding:0;
+  }
+  .sheet-x:hover{background:#FBF4E7; color:var(--ink-2);}
+  .sheet-body{
+    flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain; padding:12px; display:flex; flex-direction:column; gap:11px;
+  }
+  .sheet-body .card{animation:none;}
+  @media (min-width:600px){
+    .sheet-wrap{align-items:center; padding:24px;}
+    .sheet{max-width:620px; max-height:82vh; border-radius:26px; transform:translateY(18px) scale(.98); opacity:0;
+      transition:transform .26s ease, opacity .26s ease; box-shadow:0 24px 60px rgba(90,70,35,.26);}
+    .sheet-wrap.on .sheet{transform:none; opacity:1;}
+    .sheet-grip{display:none;}
+    .sheet-head{padding:18px 20px 14px;}
+    .sheet-body{padding:14px 16px 18px;}
   }
 
   /* ───────── 카드 리스트 ───────── */
@@ -440,7 +469,7 @@
   <section class="sec" aria-labelledby="picksTitle">
     <div class="sec-head">
       <h2 id="picksTitle">릴스에서 본 그 한 끼</h2>
-      <span class="hint">↓ 카드를 누르면 재료만 보여요</span>
+      <span class="hint">카드를 눌러 재료 보기</span>
     </div>
     <div class="rail" id="rail" role="group" aria-label="레시피 선택"></div>
   </section>
@@ -483,8 +512,6 @@
     <span class="hint">레시피·링크는 계속 업데이트돼요</span>
   </div>
 
-  <div class="rbar" id="rbar" aria-live="polite"></div>
-
   <!-- ── 재료 리스트 ── -->
   <main class="list" id="list" aria-label="레시피 재료 목록"></main>
 
@@ -505,6 +532,23 @@
     </p>
     <p class="copy">© 방토라이프 · BANGTTO LIFE</p>
   </footer>
+</div>
+
+<div class="sheet-wrap" id="sheetWrap" hidden>
+  <div class="sheet-dim" id="sheetDim"></div>
+  <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1">
+    <div class="sheet-grip" id="sheetGrip" aria-hidden="true"><i></i></div>
+    <header class="sheet-head">
+      <div class="sheet-rthumb"><img id="sheetThumb" src="" alt="" width="54" height="54"></div>
+      <div class="sheet-txt">
+        <b id="sheetTitle"></b>
+        <span id="sheetIntro"></span>
+        <em id="sheetCount"></em>
+      </div>
+      <button class="sheet-x" type="button" id="sheetClose" aria-label="재료 시트 닫기">✕</button>
+    </header>
+    <div class="sheet-body" id="sheetBody"></div>
+  </section>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -628,7 +672,8 @@ const CTA = {
 };
 
 /* ── 렌더링 ─────────────────────────────────────────────── */
-const state = { q:'', store:'전체', theme:'전체', recipe:null };
+const state = { q:'', store:'전체', theme:'전체' };
+let openRecipe = null;
 const $list = document.getElementById('list');
 const $q = document.getElementById('q');
 const $clear = document.getElementById('clear');
@@ -637,7 +682,16 @@ const $empty = document.getElementById('empty');
 const $toast = document.getElementById('toast');
 const $toolbar = document.getElementById('toolbar');
 const $rail = document.getElementById('rail');
-const $rbar = document.getElementById('rbar');
+const $sheetWrap = document.getElementById('sheetWrap');
+const $sheet = document.getElementById('sheet');
+const $sheetBody = document.getElementById('sheetBody');
+const $sheetTitle = document.getElementById('sheetTitle');
+const $sheetIntro = document.getElementById('sheetIntro');
+const $sheetThumb = document.getElementById('sheetThumb');
+const $sheetCount = document.getElementById('sheetCount');
+const $sheetClose = document.getElementById('sheetClose');
+const $sheetDim = document.getElementById('sheetDim');
+const $sheetGrip = document.getElementById('sheetGrip');
 
 const recipeById = id => RECIPES.find(r => r.id === id) || { title:'', meta:'', intro:'', tint:'#F3EAD8', img:'' };
 
@@ -661,7 +715,6 @@ function passQ(it){
 }
 const passStore = it => state.store === '전체' || it.store === state.store;
 function passCollection(it){
-  if(state.recipe) return it.recipe === state.recipe;
   if(state.theme !== '전체') return it.theme === state.theme;
   return true;
 }
@@ -670,7 +723,7 @@ const matched = () => ITEMS.filter(it => passStore(it) && passCollection(it) && 
 /* 릴스 레일 */
 function railHTML(){
   return RECIPES.map(r => `
-    <button class="rcard" type="button" data-recipe="${r.id}" aria-pressed="${state.recipe === r.id}" style="--tint:${r.tint}">
+    <button class="rcard" type="button" data-recipe="${r.id}" aria-pressed="${openRecipe === r.id}" aria-haspopup="dialog" style="--tint:${r.tint}">
       ${r.flag ? `<span class="rflag">${esc(r.flag)}</span>` : ''}
       <div class="rthumb">
         <img src="${r.img}" alt="${esc(r.title)} 릴스 썸네일" loading="lazy" decoding="async">
@@ -680,7 +733,8 @@ function railHTML(){
     </button>`).join('');
 }
 
-function cardHTML(it, i){
+function cardHTML(it, i, opts){
+  const eager = !!(opts && opts.eager);
   const r = recipeById(it.recipe);
   const hasUrl = it.url && typeof it.url === 'string';
   const arrow = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -691,7 +745,7 @@ function cardHTML(it, i){
 
   return `
   <article class="card" data-store="${esc(it.store)}" data-recipe="${esc(it.recipe)}" style="animation-delay:${Math.min(i,7)*38}ms">
-    <div class="thumb${it.img ? ' has-img' : ''}"${it.img ? '' : ' aria-hidden="true"'}>${it.img ? `<img src="${it.img}" alt="${esc(it.name)} 상품 사진" loading="lazy" decoding="async" width="180" height="180">` : (it.emoji || '🧺')}</div>
+    <div class="thumb${it.img ? ' has-img' : ''}"${it.img ? '' : ' aria-hidden="true"'}>${it.img ? `<img src="${it.img}" alt="${esc(it.name)} 상품 사진" loading="${eager ? 'eager' : 'lazy'}" decoding="async" width="180" height="180">` : (it.emoji || '🧺')}</div>
     <div class="body">
       <div class="meta">
         <span class="badge" data-store="${esc(it.store)}">${esc(it.store)}</span>
@@ -712,27 +766,11 @@ function render(){
 
   /* 결과 수 문구 */
   let label = '재료';
-  if(state.recipe){
-    label = recipeById(state.recipe).title;
-  } else if(state.theme !== '전체'){
+  if(state.theme !== '전체'){
     label = '#' + state.theme;
   }
   $count.innerHTML = `${esc(label)} <b>${rows.length}</b>개`;
-  document.querySelector('.countbar .hint').classList.toggle('off', !!state.recipe || state.theme !== '전체');
-
-  /* 선택된 레시피 바 */
-  if(state.recipe){
-    const r = recipeById(state.recipe);
-    $rbar.className = 'rbar on';
-    $rbar.style.setProperty('--tint', r.tint);
-    $rbar.innerHTML = `
-      <div class="rthumb"><img src="${r.img}" alt=""></div>
-      <div class="txt"><b>${esc(r.title)}</b><span>${esc(r.intro)}</span></div>
-      <button class="rx" type="button" id="rclose" aria-label="레시피 선택 해제">✕</button>`;
-  } else {
-    $rbar.className = 'rbar';
-    $rbar.innerHTML = '';
-  }
+  document.querySelector('.countbar .hint').classList.toggle('off', state.theme !== '전체');
 
   /* 레일 상태 */
   $rail.innerHTML = railHTML();
@@ -754,7 +792,7 @@ function render(){
     const t = btn.dataset.theme;
     const n = ITEMS.filter(it => passStore(it) && passQ(it) && it.theme === t).length;
     btn.querySelector('.n').textContent = n;
-    const on = !state.recipe && state.theme === t;
+    const on = state.theme === t;
     btn.setAttribute('aria-pressed', String(on));
     const dead = n === 0 && !on;
     btn.classList.toggle('zero', dead);
@@ -776,23 +814,117 @@ $clear.addEventListener('click', () => {
   render(); $q.focus();
 });
 
-/* 레시피 카드: 누르면 그 재료만, 다시 누르면 해제 */
+/* 렐스 카드: 누르면 그 레시피 재료만 시트로 띄우기 (아래 전체 목록은 그대로) */
 $rail.addEventListener('click', (e) => {
   const btn = e.target.closest('.rcard');
   if(!btn) return;
   const id = btn.dataset.recipe;
-  state.recipe = (state.recipe === id) ? null : id;
-  if(state.recipe) state.theme = '전체';
-  render();
-  if(state.recipe) scrollToResults();
+  if(openRecipe === id) closeSheet();
+  else openSheet(id);
 });
 
-$rbar.addEventListener('click', (e) => {
-  if(e.target.closest('#rclose')){
-    state.recipe = null;
-    render();
-  }
+/* ── 재료 시트 열기/닫기 ──────────────────────────────────── */
+let lockY = 0;
+
+function lockScroll(){
+  lockY = window.scrollY || window.pageYOffset || 0;
+  const sbw = window.innerWidth - document.documentElement.clientWidth;
+  document.body.style.paddingRight = sbw > 0 ? sbw + 'px' : '';
+  document.body.style.position = 'fixed';
+  document.body.style.top = `-${lockY}px`;
+  document.body.style.left = '0';
+  document.body.style.right = '0';
+  document.body.style.width = '100%';
+  document.body.style.overflow = 'hidden';
+  document.documentElement.style.overflow = 'hidden';
+}
+
+function unlockScroll(){
+  document.body.style.position = '';
+  document.body.style.top = '';
+  document.body.style.left = '';
+  document.body.style.right = '';
+  document.body.style.width = '';
+  document.body.style.overflow = '';
+  document.body.style.paddingRight = '';
+  document.documentElement.style.overflow = '';
+  window.scrollTo(0, lockY);
+}
+
+function markRail(){
+  document.querySelectorAll('#rail .rcard').forEach(b => {
+    b.setAttribute('aria-pressed', String(b.dataset.recipe === openRecipe));
+  });
+}
+
+function openSheet(id){
+  const r = recipeById(id);
+  const items = ITEMS.filter(it => it.recipe === id);
+  openRecipe = id;
+
+  $sheet.style.setProperty('--tint', r.tint || '#F3EAD8');
+  $sheetThumb.src = r.img;
+  $sheetThumb.alt = r.title + ' 릴스 썸네일';
+  $sheetTitle.textContent = r.title;
+  $sheetIntro.textContent = r.intro;
+  $sheetCount.innerHTML = `재료 <b>${items.length}</b>개`;
+  $sheetBody.innerHTML = items.map((it, i) => cardHTML(it, i, { eager:true })).join('');
+  $sheetBody.scrollTop = 0;
+
+  $sheetWrap.hidden = false;
+  lockScroll();
+  markRail();
+  requestAnimationFrame(() => $sheetWrap.classList.add('on'));
+  $sheet.focus({ preventScroll:true });
+}
+
+function closeSheet(){
+  if(!openRecipe) return;
+  const prev = openRecipe;
+  openRecipe = null;
+  $sheetWrap.classList.remove('on');
+  unlockScroll();
+  markRail();
+  const back = document.querySelector(`#rail .rcard[data-recipe="${prev}"]`);
+  if(back) back.focus({ preventScroll:true });
+  setTimeout(() => {
+    if(openRecipe) return;            /* 그 사이 다른 시트가 열렸으면 그대로 둔다 */
+    $sheetWrap.hidden = true;
+    $sheetBody.innerHTML = '';
+  }, 320);
+}
+
+$sheetClose.addEventListener('click', closeSheet);
+$sheetDim.addEventListener('click', closeSheet);
+document.addEventListener('keydown', (e) => {
+  if(e.key === 'Escape' && openRecipe) closeSheet();
 });
+
+/* 모바일: 드래그 핸들을 아래로 내리면 닫기 */
+let dragFrom = 0, dragging = false;
+function dragStart(e){
+  if(!e.target.closest('.sheet-grip') && !e.target.closest('.sheet-head')) return;
+  if(e.target.closest('.sheet-x')) return;
+  dragging = true; dragFrom = e.clientY;
+  $sheet.style.transition = 'none';
+}
+function dragMove(e){
+  if(!dragging) return;
+  const d = Math.max(0, e.clientY - dragFrom);
+  $sheet.style.transform = `translateY(${d}px)`;
+}
+function dragEnd(e){
+  if(!dragging) return;
+  dragging = false;
+  const d = Math.max(0, (e.clientY || dragFrom) - dragFrom);
+  $sheet.style.transition = '';
+  $sheet.style.transform = '';
+  if(d > 90) closeSheet();
+}
+$sheet.addEventListener('pointerdown', dragStart);
+window.addEventListener('pointermove', dragMove, { passive:true });
+window.addEventListener('pointerup', dragEnd);
+window.addEventListener('pointercancel', dragEnd);
 
 document.getElementById('storeChips').addEventListener('click', (e) => {
   const btn = e.target.closest('.fchip');
@@ -806,14 +938,14 @@ document.getElementById('themeChips').addEventListener('click', (e) => {
   const btn = e.target.closest('.fchip');
   if(!btn) return;
   const t = btn.dataset.theme;
-  state.recipe = null;
   state.theme = (state.theme === t) ? '전체' : t;
   render();
 });
 
 document.getElementById('reset').addEventListener('click', () => {
-  Object.assign(state, { q:'', store:'전체', theme:'전체', recipe:null });
+  Object.assign(state, { q:'', store:'전체', theme:'전체' });
   $q.value = ''; $clear.hidden = true;
+  if(openRecipe) closeSheet();
   render();
   window.scrollTo({ top:0, behavior:'smooth' });
 });
@@ -824,14 +956,6 @@ $list.addEventListener('click', (e) => {
     showToast('이 꿀템 링크를 준비 중이에요 🧈 곧 담을 수 있게 연결할게요!');
   }
 });
-
-/* 결과 위치로 스크롤 (고정 툴바 높이만큼 보정) */
-function scrollToResults(){
-  const anchor = document.querySelector('.countbar');
-  if(!anchor) return;
-  const top = anchor.getBoundingClientRect().top + window.scrollY - $toolbar.offsetHeight - 10;
-  window.scrollTo({ top: Math.max(0, top), behavior:'smooth' });
-}
 
 /* 스크롤 시 툴바 그림자 */
 let ticking = false;
