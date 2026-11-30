@@ -134,6 +134,7 @@
     display:flex; align-items:center; gap:6px;
   }
   .sec-head span{font-size:11.5px; font-weight:600; color:var(--ink-3); letter-spacing:-.01em;}
+  .sec-head .hint{pointer-events:none; cursor:default; user-select:none; font-weight:500; opacity:.9;}
 
   .rail{
     display:flex; gap:10px; margin:10px -16px 0; padding:2px 16px 12px;
@@ -439,7 +440,7 @@
   <section class="sec" aria-labelledby="picksTitle">
     <div class="sec-head">
       <h2 id="picksTitle">릴스에서 본 그 한 끼</h2>
-      <span>눌러서 재료만 보기</span>
+      <span class="hint">↓ 카드를 누르면 재료만 보여요</span>
     </div>
     <div class="rail" id="rail" role="group" aria-label="레시피 선택"></div>
   </section>
