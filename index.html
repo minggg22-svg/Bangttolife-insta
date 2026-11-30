@@ -828,17 +828,19 @@ let openedAt = 0;
    터치의 스크롤만 막는다. */
 function lockScroll(){
   document.documentElement.classList.add('sheet-open');
+  document.addEventListener('touchmove', blockBgTouch, { passive:false });
 }
 
 function unlockScroll(){
   document.documentElement.classList.remove('sheet-open');
+  document.removeEventListener('touchmove', blockBgTouch, false);
 }
 
-document.addEventListener('touchmove', (e) => {
-  if(!openRecipe) return;
+/* 시트가 열린 동안에만 붙는다(닫했을 때 배경 스크롤 성능 저하 방지) */
+function blockBgTouch(e){
   if(e.target && e.target.closest && e.target.closest('.sheet-body')) return;  /* 시트 내부 스크롤은 허용 */
   if(e.cancelable) e.preventDefault();
-}, { passive:false });
+}
 
 function markRail(){
   document.querySelectorAll('#rail .rcard').forEach(b => {
