@@ -436,7 +436,6 @@
   }
   @media (max-width:360px){
     h1{font-size:26px;}
-    .lbl{width:42px; padding-left:8px;}
     .thumb{width:68px; height:68px; flex-basis:68px; font-size:28px;}
     .rcard{flex-basis:142px;}
   }
@@ -874,6 +873,18 @@ function openSheet(id){
                                           (rAF 대기 없이 결정적으로 표시 — iOS에서 안 뜨던 문제) */
   $sheetWrap.classList.add('on');
   $sheet.focus({ preventScroll:true });
+
+  /* 안전장치: 사파리·인앱 웹뷰가 전환 시작 상태에 머무는 경우에도
+     420ms 뒤에는 반드시 화면 안에 보이게 강제한다. */
+  setTimeout(() => {
+    if(!openRecipe || dragging) return;
+    const r = $sheet.getBoundingClientRect();
+    if(r.top >= window.innerHeight - 4 || r.bottom <= 4){
+      $sheet.style.transition = 'none';
+      $sheet.style.transform = 'translateY(0)';
+      $sheetWrap.classList.add('on');
+    }
+  }, 420);
 }
 
 function closeSheet(){
@@ -881,6 +892,8 @@ function closeSheet(){
   const prev = openRecipe;
   openRecipe = null;
   openedAt = 0;
+  $sheet.style.transition = '';       /* 안전장치로 넣은 인라인 값 정리(닫힘 애니메이션 유지) */
+  $sheet.style.transform = '';
   $sheetWrap.classList.remove('on');
   unlockScroll();
   markRail();
