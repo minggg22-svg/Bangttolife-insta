@@ -217,8 +217,9 @@
 
   .chiprow{display:flex; align-items:center; gap:8px; margin-top:6px;}
   .lbl{
-    flex:0 0 auto; font-size:10px; font-weight:800; letter-spacing:.06em; color:#BCAF9F;
-    width:26px;
+    flex:0 0 auto; font-size:10px; font-weight:800; letter-spacing:.04em; color:#BCAF9F;
+    /* '스토어' 3글자가 26px 박스에서 넘쳐 칩과 겹치고 왼쪽 가장자리에 붙던 문제 수정 */
+    width:46px; padding-left:12px; white-space:nowrap;
   }
   .chips{
     display:flex; gap:6px; flex:1 1 auto;
@@ -258,12 +259,15 @@
   .countbar .hint.off{display:none;}
 
   /* ───────── 릴스 재료 시트: 모바일 바텀시트 · PC 중앙 모달 ───────── */
-  .sheet-wrap{position:fixed; inset:0; z-index:70; display:flex; align-items:flex-end; justify-content:center;}
+  /* inset 대신 top/right/bottom/left 명시 — 구형 사파리·인앱 웹뷰에서 0 크기로 접히지 않게 */
+  html.sheet-open{overscroll-behavior:none;}
+  .sheet-wrap{position:fixed; top:0; right:0; bottom:0; left:0; z-index:9999;
+    display:flex; align-items:flex-end; justify-content:center;}
   .sheet-wrap[hidden]{display:none;}
-  .sheet-dim{position:absolute; inset:0; background:rgba(59,50,40,.44); opacity:0; transition:opacity .26s ease;}
+  .sheet-dim{position:absolute; top:0; right:0; bottom:0; left:0; background:rgba(59,50,40,.44); opacity:0; transition:opacity .26s ease;}
   .sheet-wrap.on .sheet-dim{opacity:1;}
   .sheet{
-    position:relative; width:100%; max-width:640px; max-height:85dvh;
+    position:relative; width:100%; max-width:640px; max-height:85vh; max-height:85dvh;
     display:flex; flex-direction:column;
     background:var(--card); border-radius:24px 24px 0 0;
     box-shadow:0 -12px 42px rgba(90,70,35,.22);
@@ -421,7 +425,7 @@
     background:rgba(59,50,40,.94); color:#FFF9EE;
     font-size:12.5px; font-weight:700; letter-spacing:-.01em;
     box-shadow:0 10px 26px rgba(59,50,40,.28);
-    z-index:60; transition:opacity .22s ease, transform .22s ease;
+    z-index:10000; transition:opacity .22s ease, transform .22s ease;
   }
   .toast.on{opacity:1; transform:translate(-50%, 0);}
 
@@ -432,6 +436,7 @@
   }
   @media (max-width:360px){
     h1{font-size:26px;}
+    .lbl{width:42px; padding-left:8px;}
     .thumb{width:68px; height:68px; flex-basis:68px; font-size:28px;}
     .rcard{flex-basis:142px;}
   }
@@ -775,28 +780,17 @@ function render(){
   /* 레일 상태 */
   $rail.innerHTML = railHTML();
 
-  /* 스토어 칩 카운트 */
-  document.querySelectorAll('[data-store]').forEach(btn => {
-    if(!btn.classList.contains('fchip')) return;
-    const s = btn.dataset.store;
-    const n = ITEMS.filter(it => passCollection(it) && passQ(it) && (s === '전체' || it.store === s)).length;
-    btn.querySelector('.n').textContent = n;
-    const on = state.store === s;
-    btn.setAttribute('aria-pressed', String(on));
-    const dead = n === 0 && !on;
-    btn.classList.toggle('zero', dead);
-    btn.disabled = dead;
+  /* 칩 숫자는 '전체 기준 고정값' — 어떤 조합을 눌러도 0이나 비활성이 되지 않는다.
+     실제 필터 결과 수는 아래 countbar 에만 표시한다. */
+  document.querySelectorAll('#storeChips .fchip').forEach(btn => {
+    btn.setAttribute('aria-pressed', String(state.store === btn.dataset.store));
+    btn.classList.remove('zero');
+    btn.disabled = false;
   });
-  /* 테마 칩 카운트 */
-  document.querySelectorAll('[data-theme]').forEach(btn => {
-    const t = btn.dataset.theme;
-    const n = ITEMS.filter(it => passStore(it) && passQ(it) && it.theme === t).length;
-    btn.querySelector('.n').textContent = n;
-    const on = state.theme === t;
-    btn.setAttribute('aria-pressed', String(on));
-    const dead = n === 0 && !on;
-    btn.classList.toggle('zero', dead);
-    btn.disabled = dead;
+  document.querySelectorAll('#themeChips .fchip').forEach(btn => {
+    btn.setAttribute('aria-pressed', String(state.theme === btn.dataset.theme));
+    btn.classList.remove('zero');
+    btn.disabled = false;
   });
 
   updateFades();
@@ -819,37 +813,32 @@ $rail.addEventListener('click', (e) => {
   const btn = e.target.closest('.rcard');
   if(!btn) return;
   const id = btn.dataset.recipe;
+  if(Date.now() - openedAt < 450) return;   /* 중복 click이 곧바로 닫아버리는 것 방지 */
   if(openRecipe === id) closeSheet();
   else openSheet(id);
 });
 
 /* ── 재료 시트 열기/닫기 ──────────────────────────────────── */
-let lockY = 0;
+let openedAt = 0;
 
+/* iOS Safari·인앱 웹뷰 호환 스크롤 잠금.
+   body를 position:fixed로 바꾸는 예전 방식은 스크롤된 상태에서
+   position:fixed 오버레이(시트)가 화면 밖으로 밀리는 사파리 버그가
+   있어 쓰지 않는다. body/html 스타일은 그대로 두고, 시트 바깥
+   터치의 스크롤만 막는다. */
 function lockScroll(){
-  lockY = window.scrollY || window.pageYOffset || 0;
-  const sbw = window.innerWidth - document.documentElement.clientWidth;
-  document.body.style.paddingRight = sbw > 0 ? sbw + 'px' : '';
-  document.body.style.position = 'fixed';
-  document.body.style.top = `-${lockY}px`;
-  document.body.style.left = '0';
-  document.body.style.right = '0';
-  document.body.style.width = '100%';
-  document.body.style.overflow = 'hidden';
-  document.documentElement.style.overflow = 'hidden';
+  document.documentElement.classList.add('sheet-open');
 }
 
 function unlockScroll(){
-  document.body.style.position = '';
-  document.body.style.top = '';
-  document.body.style.left = '';
-  document.body.style.right = '';
-  document.body.style.width = '';
-  document.body.style.overflow = '';
-  document.body.style.paddingRight = '';
-  document.documentElement.style.overflow = '';
-  window.scrollTo(0, lockY);
+  document.documentElement.classList.remove('sheet-open');
 }
+
+document.addEventListener('touchmove', (e) => {
+  if(!openRecipe) return;
+  if(e.target && e.target.closest && e.target.closest('.sheet-body')) return;  /* 시트 내부 스크롤은 허용 */
+  if(e.cancelable) e.preventDefault();
+}, { passive:false });
 
 function markRail(){
   document.querySelectorAll('#rail .rcard').forEach(b => {
@@ -861,6 +850,7 @@ function openSheet(id){
   const r = recipeById(id);
   const items = ITEMS.filter(it => it.recipe === id);
   openRecipe = id;
+  openedAt = Date.now();
 
   $sheet.style.setProperty('--tint', r.tint || '#F3EAD8');
   $sheetThumb.src = r.img;
@@ -871,10 +861,16 @@ function openSheet(id){
   $sheetBody.innerHTML = items.map((it, i) => cardHTML(it, i, { eager:true })).join('');
   $sheetBody.scrollTop = 0;
 
+  /* 드래그로 닫다 남은 인라인 스타일 정리 */
+  $sheet.style.transition = '';
+  $sheet.style.transform = '';
+
   $sheetWrap.hidden = false;
   lockScroll();
   markRail();
-  requestAnimationFrame(() => $sheetWrap.classList.add('on'));
+  void $sheetWrap.offsetHeight;        /* 스타일을 강제로 반영시킨 뒤 클래스를 붙임
+                                          (rAF 대기 없이 결정적으로 표시 — iOS에서 안 뜨던 문제) */
+  $sheetWrap.classList.add('on');
   $sheet.focus({ preventScroll:true });
 }
 
@@ -882,6 +878,7 @@ function closeSheet(){
   if(!openRecipe) return;
   const prev = openRecipe;
   openRecipe = null;
+  openedAt = 0;
   $sheetWrap.classList.remove('on');
   unlockScroll();
   markRail();
@@ -987,6 +984,19 @@ function showToast(msg){
 
 $q.addEventListener('keydown', (e) => { if(e.key === 'Enter') $q.blur(); });
 
+/* 칩 옆 숫자 = 전체 기준 고정 합계(필터와 무관) */
+function setChipTotals(){
+  document.querySelectorAll('#storeChips .fchip').forEach(btn => {
+    const s = btn.dataset.store;
+    btn.querySelector('.n').textContent = ITEMS.filter(it => s === '전체' || it.store === s).length;
+  });
+  document.querySelectorAll('#themeChips .fchip').forEach(btn => {
+    const t = btn.dataset.theme;
+    btn.querySelector('.n').textContent = ITEMS.filter(it => it.theme === t).length;
+  });
+}
+
+setChipTotals();
 render();
 </script>
 </body>
